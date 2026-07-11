@@ -5,11 +5,14 @@ import com.danielgamer321.rotp_extra_dg.capability.entity.EntityUtilCapProvider;
 import com.danielgamer321.rotp_extra_dg.capability.entity.ProjectileUtilCapProvider;
 import com.danielgamer321.rotp_extra_dg.entity.KWBlockEntity;
 import com.danielgamer321.rotp_extra_dg.entity.damaging.projectile.KWItemEntity;
+import com.danielgamer321.rotp_extra_dg.entity.stand.stands.TheHandEntity;
 import com.danielgamer321.rotp_extra_dg.init.AddonStands;
 import com.danielgamer321.rotp_extra_dg.init.InitEffects;
 import com.danielgamer321.rotp_extra_dg.init.InitStands;
 import com.danielgamer321.rotp_extra_dg.power.impl.stand.type.KraftWorkStandType;
 import com.danielgamer321.rotp_extra_dg.power.impl.stand.type.StoneFreeStandType;
+import com.github.standobyte.jojo.action.stand.StandEntityAction;
+import com.github.standobyte.jojo.entity.damaging.DamagingEntity;
 import com.github.standobyte.jojo.entity.itemprojectile.BladeHatEntity;
 import com.github.standobyte.jojo.entity.itemprojectile.StandArrowEntity;
 import com.github.standobyte.jojo.entity.stand.StandEntity;
@@ -57,6 +60,7 @@ import java.util.List;
 import java.util.Map;
 
 import static com.danielgamer321.rotp_extra_dg.action.stand.KraftWorkLockYourself.binding;
+import static com.danielgamer321.rotp_extra_dg.action.stand.KraftWorkPlaceProjectile.placeProjectile;
 
 @EventBusSubscriber(modid = RotpExtraAddon.MOD_ID)
 public class GameplayEventHandler {
@@ -276,35 +280,39 @@ public class GameplayEventHandler {
                 if (IStandPower.getStandPowerOptional(target).map(stand ->
                         stand.hasPower() && stand.getType() == AddonStands.KRAFT_WORK.getStandType()).orElse(false) && ((KraftWorkStandType<?>) power.getType()).getStatus(power)
                         && InitStands.KRAFT_WORK_BI_STATUS.get().isUnlocked(power)) {
-                    if (!dmgSource.isBypassArmor() && !(entity instanceof StandEntity)) {
-                        event.setAmount(((KraftWorkStandType<?>) power.getType()).KWReduceDamageAmount(power, event.getAmount()));
-                        power.consumeStamina(30F);
-                    }
-                    if (dmgSource.isProjectile()) {
-                        if (entity instanceof StandArrowEntity || entity instanceof TridentEntity || entity instanceof BladeHatEntity ||
-                                (entity instanceof KWItemEntity && !((KWItemEntity)entity).willBeRemovedOnEntityHit())) {
+                    if ((dmgSource.isProjectile() && !(entity instanceof DamagingEntity && ((DamagingEntity)entity).standDamage())) ||
+                            (isMelee(dmgSource) && entity instanceof LivingEntity && !(((LivingEntity)entity).getMainHandItem().isEmpty() ||
+                                    AddonInteractionUtil.isStandItem(((LivingEntity)entity).getMainHandItem())))) {
+                        if (!dmgSource.isBypassArmor() && !(entity instanceof StandEntity)) {
+                            event.setAmount(((KraftWorkStandType<?>) power.getType()).KWReduceDamageAmount(power, event.getAmount()));
+                            power.consumeStamina(30F);
+                        }
+                        if (dmgSource.isProjectile()) {
+                            if (entity instanceof StandArrowEntity || entity instanceof TridentEntity || entity instanceof BladeHatEntity ||
+                                    (entity instanceof KWItemEntity && !((KWItemEntity)entity).willBeRemovedOnEntityHit())) {
+                                String lock_id = String.valueOf(target.getUUID());
+                                KraftWorkStandType.setPositionLockingServerSide(entity, true);
+                                KraftWorkStandType.TagServerSide(entity, lock_id, true);
+                                entity.getCapability(ProjectileUtilCapProvider.CAPABILITY).ifPresent(cap -> cap.setKineticEnergy(0));
+                            }
+                        }
+                        else if (isMelee(dmgSource) && entity instanceof LivingEntity && !(entity instanceof StandEntity)) {
                             String lock_id = String.valueOf(target.getUUID());
+                            LivingEntity living = (LivingEntity) entity;
+                            living.addEffect(new EffectInstance(InitEffects.LOCKED_MAIN_HAND.get(), 19999980, 0, false, false, true));
                             KraftWorkStandType.setPositionLockingServerSide(entity, true);
                             KraftWorkStandType.TagServerSide(entity, lock_id, true);
-                            entity.getCapability(ProjectileUtilCapProvider.CAPABILITY).ifPresent(cap -> cap.setKineticEnergy(0));
                         }
-                    }
-                    else if (isMelee(dmgSource) && entity instanceof LivingEntity && !(entity instanceof StandEntity)) {
-                        String lock_id = String.valueOf(target.getUUID());
-                        LivingEntity living = (LivingEntity) entity;
-                        living.addEffect(new EffectInstance(InitEffects.LOCKED_MAIN_HAND.get(), 19999980, 0, false, false, true));
-                        KraftWorkStandType.setPositionLockingServerSide(entity, true);
-                        KraftWorkStandType.TagServerSide(entity, lock_id, true);
-                    }
-//                    else if (isMelee(dmgSource) && entity instanceof StandEntity) {
-//                        StandEntity stand = (StandEntity) entity;
-//                        ItemStack item = stand.getMainHandItem();
-//                        if (!item.isEmpty()) {
-//                            placeProjectile(target.level, target, stand, item, power);
-//                            item.shrink(1);
+//                        else if (isMelee(dmgSource) && entity instanceof StandEntity) {
+//                            StandEntity stand = (StandEntity) entity;
+//                            ItemStack item = stand.getMainHandItem();
+//                            if (!item.isEmpty()) {
+//                                placeProjectile(target.level, target, stand, item, power);
+//                                item.shrink(1);
+//                            }
 //                        }
-//                    }
-                    power.addLearningProgressPoints(InitStands.KRAFT_WORK_BI_STATUS.get(), 0.001F);
+                        power.addLearningProgressPoints(InitStands.KRAFT_WORK_BI_STATUS.get(), 0.001F);
+                    }
                 }
                 else if (!dmgSource.isBypassArmor() && IStandPower.getStandPowerOptional(target).map(stand ->
                         stand.hasPower() && stand.getType() == AddonStands.STONE_FREE.getStandType()).orElse(false) &&
@@ -320,6 +328,16 @@ public class GameplayEventHandler {
     public static void onLivingDamage(LivingDamageEvent event) {
         LivingEntity target = event.getEntityLiving();
         target.removeEffect(InitEffects.SURPRISE.get());
+        IStandPower.getStandPowerOptional(target).ifPresent(power ->{
+            if (power.getType() == AddonStands.THE_HAND.getStandType() && power.isActive() &&
+                    power.getStandManifestation() instanceof TheHandEntity) {
+                TheHandEntity theHand = (TheHandEntity) power.getStandManifestation();
+                if (theHand.getCurrentTaskAction() == InitStands.THE_HAND_ERASE.get() &&
+                        theHand.getCurrentTaskPhase().get() == StandEntityAction.Phase.BUTTON_HOLD) {
+                    theHand.wasInterrupted = true;
+                }
+            }
+        });
     }
 
     private static boolean isMelee(DamageSource dmgSource) {

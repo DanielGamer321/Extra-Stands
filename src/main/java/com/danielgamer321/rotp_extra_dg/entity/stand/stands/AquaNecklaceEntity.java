@@ -35,7 +35,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.datasync.DataParameter;
 import net.minecraft.network.datasync.DataSerializers;
 import net.minecraft.network.datasync.EntityDataManager;
-import net.minecraft.particles.ParticleTypes;
 import net.minecraft.potion.EffectInstance;
 import net.minecraft.potion.Effects;
 import net.minecraft.util.DamageSource;
@@ -173,12 +172,10 @@ public class AquaNecklaceEntity extends StandEntity {
 
     @Override
     public boolean hurt(DamageSource dmgSource, float dmgAmount) {
-        if (getState() == 1 && !isInside()) {
-            this.level.getEntitiesOfClass(PlayerEntity.class, this.getBoundingBox().inflate(32)).forEach(entity -> {
-                if (entity.level.isClientSide() && ClientUtil.canSeeStands()) {
-                    this.doWaterSplashEffect();
-                }
-            });
+        if (getState() == 1 && (!isInside() || (isInside() && AquaNecklaceHeavyPunch.isASkeleton(getTargetInside())))) {
+            if (this.level.isClientSide() && ClientUtil.canSeeStands()) {
+                this.doWaterSplashEffect();
+            }
         }
         return super.hurt(dmgSource, dmgAmount);
     }
@@ -306,14 +303,10 @@ public class AquaNecklaceEntity extends StandEntity {
     public void tick() {
         super.tick();
         if (getRemainingFireTicks() > 0) {
-            this.setSecondsOnFire(0);
-            if (!isInside() || (isInside() && (AquaNecklaceHeavyPunch.isASkeleton(getTargetInside())))) {
+            this.clearFire();
+            if (!isInside() || (isInside() && AquaNecklaceHeavyPunch.isASkeleton(getTargetInside()))) {
                 MCUtil.playSound(level, null, this.getX(), this.getY(), this.getZ(),
                         SoundEvents.FIRE_EXTINGUISH, this.getSoundSource(), 1.0F, 1.0F, StandUtil::playerCanHearStands);
-                if (ClientUtil.canSeeStands()) {
-                    ((ServerWorld)level).sendParticles(ParticleTypes.SMOKE, this.getX(), this.getY(), this.getZ(), 8,
-                            this.getBbWidth() / 2F, this.getBbHeight() / 2F, this.getBbWidth() / 2F, 0);
-                }
             }
         }
         LivingEntity user = getUser();

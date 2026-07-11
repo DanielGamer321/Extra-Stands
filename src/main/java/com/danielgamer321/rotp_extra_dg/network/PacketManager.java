@@ -38,17 +38,18 @@ public class PacketManager {
                 .networkProtocolVersion(() -> PROTOCOL_VERSION)
                 .simpleChannel();
 
-        registerMessage(channel, new TrErasedPacket.Handler(),          Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        registerMessage(channel, new TrTagPacket.Handler(),          Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        registerMessage(channel, new TrKineticEnergyPacket.Handler(),          Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        registerMessage(channel, new TrFlightTicksPacket.Handler(),          Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        registerMessage(channel, new TrSetEntityCanUpdatePacket.Handler(),       Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        registerMessage(channel, new TrSetLockStatusPacket.Handler(),       Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        registerMessage(channel, new TrPlacedBarriersCountPacket.Handler(),          Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        registerMessage(channel, new TrErasedPacket.Handler(),                        Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        registerMessage(channel, new TrSurprisedPacket.Handler(),                     Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        registerMessage(channel, new TrTagPacket.Handler(),                           Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        registerMessage(channel, new TrKineticEnergyPacket.Handler(),                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        registerMessage(channel, new TrFlightTicksPacket.Handler(),                   Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        registerMessage(channel, new TrSetEntityCanUpdatePacket.Handler(),            Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        registerMessage(channel, new TrSetLockStatusPacket.Handler(),                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        registerMessage(channel, new TrPlacedBarriersCountPacket.Handler(),           Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         registerMessage(channel, new TrBarriersRemovedCountPacket.Handler(),          Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        registerMessage(channel, new TrSetMobiusStripPacket.Handler(),          Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        registerMessage(channel, new CommonConfigPacket.Handler(),                   Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        registerMessage(channel, new ResetSyncedCommonConfigPacket.Handler(),        Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        registerMessage(channel, new TrSetMobiusStripPacket.Handler(),                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        registerMessage(channel, new CommonConfigPacket.Handler(),                    Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        registerMessage(channel, new ResetSyncedCommonConfigPacket.Handler(),         Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
     
     private static <MSG> void registerMessage(SimpleChannel channel, IModPacketHandler<MSG> handler, Optional<NetworkDirection> networkDirection) {
