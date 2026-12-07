@@ -1,22 +1,33 @@
 package com.danielgamer321.rotp_extra_dg.util;
 
 import com.danielgamer321.rotp_extra_dg.RotpExtraAddon;
+import com.danielgamer321.rotp_extra_dg.RotpExtraConfig;
+import com.danielgamer321.rotp_extra_dg.action.stand.RHCPDodge;
+import com.danielgamer321.rotp_extra_dg.action.stand.StoneFreeUserBarrier;
 import com.danielgamer321.rotp_extra_dg.capability.entity.EntityUtilCapProvider;
+import com.danielgamer321.rotp_extra_dg.capability.entity.LivingUtilCapProvider;
 import com.danielgamer321.rotp_extra_dg.capability.entity.ProjectileUtilCapProvider;
 import com.danielgamer321.rotp_extra_dg.entity.KWBlockEntity;
 import com.danielgamer321.rotp_extra_dg.entity.damaging.projectile.KWItemEntity;
+import com.danielgamer321.rotp_extra_dg.entity.damaging.projectile.ownerbound.SFULeadEntity;
+import com.danielgamer321.rotp_extra_dg.entity.stand.stands.RHCPEntity;
 import com.danielgamer321.rotp_extra_dg.entity.stand.stands.TheHandEntity;
 import com.danielgamer321.rotp_extra_dg.init.AddonStands;
 import com.danielgamer321.rotp_extra_dg.init.InitEffects;
+import com.danielgamer321.rotp_extra_dg.init.InitSounds;
 import com.danielgamer321.rotp_extra_dg.init.InitStands;
 import com.danielgamer321.rotp_extra_dg.power.impl.stand.type.KraftWorkStandType;
 import com.danielgamer321.rotp_extra_dg.power.impl.stand.type.StoneFreeStandType;
+import com.github.standobyte.jojo.action.ActionTarget;
 import com.github.standobyte.jojo.action.stand.StandEntityAction;
+import com.github.standobyte.jojo.action.stand.StandEntityHeavyAttack;
+import com.github.standobyte.jojo.action.stand.StandEntityMeleeBarrage;
 import com.github.standobyte.jojo.entity.damaging.DamagingEntity;
 import com.github.standobyte.jojo.entity.itemprojectile.BladeHatEntity;
 import com.github.standobyte.jojo.entity.itemprojectile.StandArrowEntity;
 import com.github.standobyte.jojo.entity.stand.StandEntity;
 import com.github.standobyte.jojo.power.impl.stand.IStandPower;
+import com.github.standobyte.jojo.power.impl.stand.StandUtil;
 import com.github.standobyte.jojo.power.impl.stand.type.EntityStandType;
 import com.github.standobyte.jojo.util.mc.MCUtil;
 
@@ -24,8 +35,8 @@ import net.minecraft.advancements.CriteriaTriggers;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MobEntity;
+import net.minecraft.entity.effect.LightningBoltEntity;
 import net.minecraft.entity.item.ArmorStandEntity;
-import net.minecraft.entity.monster.CreeperEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.entity.projectile.FireworkRocketEntity;
@@ -34,6 +45,7 @@ import net.minecraft.entity.projectile.TridentEntity;
 import net.minecraft.inventory.EquipmentSlotType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.ShieldItem;
 import net.minecraft.network.play.server.SPlayEntityEffectPacket;
 import net.minecraft.network.play.server.SRemoveEntityEffectPacket;
 import net.minecraft.potion.Effect;
@@ -47,6 +59,7 @@ import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.world.GameType;
 import net.minecraft.world.server.ServerChunkProvider;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.EntityJoinWorldEvent;
 import net.minecraftforge.event.entity.living.*;
 import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -74,16 +87,9 @@ public class GameplayEventHandler {
                 releaseFromLock(entity);
             }
         });
-        if (entity instanceof CreeperEntity && ((CreeperEntity) entity).getSwellDir() > 0 && InitEffects.isLocked(entity)) {
-            entity.removeEffect(InitEffects.LOCKED_MAIN_HAND.get());
-            entity.removeEffect(InitEffects.LOCKED_OFF_HAND.get());
-            entity.removeEffect(InitEffects.LOCKED_HELMET.get());
-            entity.removeEffect(InitEffects.LOCKED_CHESTPLATE.get());
-            entity.removeEffect(InitEffects.LOCKED_LEGGINGS.get());
-            entity.removeEffect(InitEffects.LOCKED_POSITION.get());
-            entity.removeEffect(InitEffects.TRANSPORT_LOCKED.get());
-            entity.removeEffect(InitEffects.FULL_TRANSPORT_LOCKED.get());
-        }
+        entity.getCapability(LivingUtilCapProvider.CAPABILITY).ifPresent(cap -> {
+            cap.tick();
+        });
     }
 
     @SubscribeEvent
@@ -95,6 +101,15 @@ public class GameplayEventHandler {
                     player.setSprinting(false);
                 }
                 break;
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOW)
+    public static void onEntityJoinWorld(EntityJoinWorldEvent event) {
+        Entity entity = event.getEntity();
+        if (entity instanceof LivingEntity && RotpExtraConfig.getCommonConfigInstance(false).saveRHCPData.get()) {
+            LivingEntity user = (LivingEntity) event.getEntity();
+            user.getCapability(LivingUtilCapProvider.CAPABILITY).ifPresent(cap -> cap.saveRHCPData(0, 0));
         }
     }
 
@@ -118,6 +133,49 @@ public class GameplayEventHandler {
         if (event.isCancelable() && InitEffects.lockedArms(event.getPlayer())) {
             event.setCanceled(true);
             event.setCancellationResult(ActionResultType.FAIL);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void StoneFreeLeadInteract(PlayerInteractEvent.EntityInteract event) {
+        PlayerEntity user = event.getPlayer();
+        if (!user.level.isClientSide()) {
+            boolean hasShield = user.getMainHandItem().getItem() instanceof ShieldItem || user.getOffhandItem().getItem() instanceof ShieldItem;
+            if (StoneFreeUserBarrier.theHandIsFree(user.getMainHandItem()) && !hasShield && event.getTarget() instanceof MobEntity) {
+                MobEntity mob = (MobEntity) event.getTarget();
+                if (mob.canBeLeashed(user)) {
+                    IStandPower.getStandPowerOptional(user).ifPresent(power -> {
+                        if (IStandPower.getStandPowerOptional(user).map(stand ->
+                                stand.hasPower() && stand.getType() == AddonStands.STONE_FREE.getStandType()).orElse(false) &&
+                                ((StoneFreeStandType<?>) power.getType()).getPlacedBarriersCount(power) < StoneFreeUserBarrier.getMaxBarriersPlaceable(power) &&
+                                InitStands.STONE_FREE_USER_STRING_BIND.get().isUnlocked(power)) {
+                            List<SFULeadEntity> stings = StoneFreeStandType.stingsTiedToEntities(user);
+                            boolean isLeashed = mob.getCapability(LivingUtilCapProvider.CAPABILITY).map(cap -> cap.isLeashed()).orElse(false);
+                            if (user.isShiftKeyDown()) {
+                                if ((stings.isEmpty() || stings.stream().anyMatch(sting -> sting.getEntityAttachedTo() != mob)) && !isLeashed) {
+                                    power.consumeStamina(10F);
+                                    SFULeadEntity lead = new SFULeadEntity(mob.level, user);
+                                    user.level.addFreshEntity(lead);
+                                    lead.attachToEntity(mob);
+                                    mob.getCapability(LivingUtilCapProvider.CAPABILITY).ifPresent(cap -> cap.setLeashed(true));
+                                    MCUtil.playSound(user.level, null, user, InitSounds.STONE_FREE_GRAPPLE_CATCH.get(),
+                                            SoundCategory.AMBIENT, 1.0F, 1.0F, StandUtil::playerCanHearStands);
+                                }
+                            }
+                            else {
+                                if (isLeashed && !stings.isEmpty() && stings.stream().anyMatch(sting -> sting.getEntityAttachedTo() == mob)) {
+                                    stings.forEach(sting -> {
+                                        if (sting.getEntityAttachedTo() == mob) {
+                                            mob.getCapability(LivingUtilCapProvider.CAPABILITY).ifPresent(cap -> cap.setLeashed(false));
+                                            sting.remove();
+                                        }
+                                    });
+                                }
+                            }
+                        }
+                    });
+                }
+            }
         }
     }
 
@@ -343,6 +401,146 @@ public class GameplayEventHandler {
     private static boolean isMelee(DamageSource dmgSource) {
         return !dmgSource.isExplosion() && !dmgSource.isFire() && !dmgSource.isMagic() &&
                 !dmgSource.isProjectile();
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onLivingHurt(LivingAttackEvent event) {
+        DamageSource source = event.getSource();
+        LivingEntity targetEntity = event.getEntityLiving();
+
+        if (targetEntity instanceof RHCPEntity) {
+            RHCPEntity rhcp = (RHCPEntity) targetEntity;
+
+            boolean isLightningDamage = false;
+            float energyAmount = 0F;
+
+            if (source == DamageSource.LIGHTNING_BOLT) {
+                isLightningDamage = true;
+                energyAmount = 300.0F;
+            }
+
+            if (source == DamageSource.IN_FIRE ||
+                    source == DamageSource.ON_FIRE ||
+                    source == DamageSource.LAVA ||
+                    source == DamageSource.HOT_FLOOR) {
+                isLightningDamage = true;
+                energyAmount = 40.0F + (rhcp.getPotency() * 5.0F);
+            }
+
+            if (source.getDirectEntity() instanceof LightningBoltEntity) {
+                isLightningDamage = true;
+                energyAmount = 250.0F + (rhcp.getPotency() * 30.0F);
+            }
+
+            String damageMsg = source.getMsgId();
+            if (damageMsg != null) {
+                String lowerMsg = damageMsg.toLowerCase();
+                String[] keywords = {"lightning", "electric", "thunder", "bolt", "electrico", "电", "雷"};
+                for (String keyword : keywords) {
+                    if (lowerMsg.contains(keyword)) {
+                        isLightningDamage = true;
+                        energyAmount = 100.0F + (rhcp.getPotency() * 15.0F);
+                        break;
+                    }
+                }
+            }
+
+            Entity directEntity = source.getDirectEntity();
+            if (directEntity != null) {
+                String entityName = directEntity.getName().getString().toLowerCase();
+                String[] keywords = {"lightning", "trueno", "rayo", "electrico", "电", "雷"};
+                for (String keyword : keywords) {
+                    if (entityName.contains(keyword)) {
+                        isLightningDamage = true;
+                        energyAmount = 80.0F + (rhcp.getPotency() * 10.0F);
+                        break;
+                    }
+                }
+            }
+
+            if (isLightningDamage && rhcp.getPotency() > 0 && rhcp.getEnergy() < rhcp.maxEnergy()) {
+                rhcp.absorbLightningEnergy(energyAmount);
+
+                event.setCanceled(true);
+                return;
+            }
+        }
+
+        if (RHCPDodge.onStandAttacked(event)) {
+            event.setCanceled(true);
+            RHCPEntity rhcp = (RHCPEntity) event.getEntityLiving();
+            StandEntityAction counterattack = InitStands.RHCP_COUNTERATTACK.get();
+            StandEntityAction blitzAttack = InitStands.RHCP_BLITZ_ATTACK.get();
+            Entity attacker = event.getSource().getDirectEntity();
+            boolean shift = rhcp.getUser() != null && rhcp.getUser().isShiftKeyDown();
+            if (((attacker instanceof LivingEntity && RHCPDodge.hasIntegratedStand((LivingEntity) attacker)) ||
+                    attacker instanceof StandEntity) && rhcp.getCurrentTaskAction() != counterattack &&
+                    rhcp.getCurrentTaskAction() != blitzAttack) {
+                double speedDifference = RHCPDodge.speedDifference(rhcp, (LivingEntity) attacker);
+                ActionTarget actionTarget = new ActionTarget(attacker);
+                double cost = RHCPDodge.additionalCost(rhcp, (LivingEntity) attacker);
+                if (speedDifference > 3 && shift) {
+                    rhcp.setTargetHit(attacker.getId(), false);
+                    rhcp.standCount = 20;
+                    rhcp.setAttackAlt(true);
+                    rhcp.stopTask();
+                    rhcp.counterattack(blitzAttack, actionTarget);
+                }
+                else if (speedDifference > 1.5 && shift) {
+                    rhcp.electricDash(actionTarget, true, false, 0, 0);
+                    if (attacker instanceof StandEntity) {
+                        ((StandEntity) attacker).setTaskTarget(new ActionTarget(null));
+                    }
+                    else if (attacker instanceof MobEntity) {
+                        ((MobEntity) attacker).setTarget(null);
+                    }
+                    rhcp.setRot(attacker.yRot, rhcp.xRot);
+                }
+                else if (speedDifference > 0.5) {
+                    rhcp.setTargetHit(attacker.getId(), false);
+                    rhcp.standCount = 20;
+                    rhcp.stopTask();
+                    rhcp.counterattack(counterattack, actionTarget);
+                    rhcp.electricDash(actionTarget, true, true, 0, attacker.yRot);
+                    if (cost > 0) {
+                        rhcp.consumeEnergy((float) cost, 0, true);
+                    }
+                }
+                else if (((StandEntity) attacker).getCurrentTaskAction() instanceof StandEntityMeleeBarrage ||
+                        RHCPDodge.noStandBarrage((LivingEntity) attacker)) {
+                    rhcp.electricDash(actionTarget, true, true, 2, attacker.yRot);
+                }
+                else {
+                    rhcp.electricDash(actionTarget, true, true, 0, attacker.yRot);
+                    if (cost > 0) {
+                        rhcp.consumeEnergy((float) cost, 0, true);
+                    }
+                }
+                if (speedDifference >= -0.5 && attacker instanceof StandEntity) {
+                    rhcp.evadeHeavyKnockback = ((StandEntity) attacker).getCurrentTaskAction() instanceof StandEntityHeavyAttack;
+                }
+            }
+        }
+        IStandPower.getStandPowerOptional(event.getEntityLiving()).ifPresent(power -> {
+            if (IStandPower.getStandPowerOptional(event.getEntityLiving()).map(stand -> stand.hasPower() &&
+                    stand.getType() == AddonStands.RHCP.getStandType()).orElse(false)) {
+                if (power.isActive() && power.getStandManifestation() instanceof RHCPEntity) {
+                    RHCPEntity rhcp = (RHCPEntity) power.getStandManifestation();
+                    if (rhcp.getCurrentTaskAction() == InitStands.RHCP_DODGE.get() && rhcp.getCurrentTaskPhase().get() ==
+                            StandEntityAction.Phase.RECOVERY) {
+                        rhcp.stopTaskWithRecovery();
+                    }
+                }
+            }
+        });
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onEntityKnockback(LivingKnockBackEvent event) {
+        if (event.getEntityLiving() instanceof RHCPEntity && ((RHCPEntity) event.getEntityLiving()).evadeHeavyKnockback) {
+            ((RHCPEntity) event.getEntityLiving()).evadeHeavyKnockback = false;
+            event.setStrength(0);
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

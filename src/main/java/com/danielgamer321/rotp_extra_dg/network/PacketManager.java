@@ -46,7 +46,6 @@ public class PacketManager {
         registerMessage(channel, new TrSetEntityCanUpdatePacket.Handler(),            Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         registerMessage(channel, new TrSetLockStatusPacket.Handler(),                 Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         registerMessage(channel, new TrPlacedBarriersCountPacket.Handler(),           Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        registerMessage(channel, new TrBarriersRemovedCountPacket.Handler(),          Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         registerMessage(channel, new TrSetMobiusStripPacket.Handler(),                Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         registerMessage(channel, new CommonConfigPacket.Handler(),                    Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         registerMessage(channel, new ResetSyncedCommonConfigPacket.Handler(),         Optional.of(NetworkDirection.PLAY_TO_CLIENT));
