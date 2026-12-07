@@ -1,5 +1,7 @@
 package com.danielgamer321.rotp_extra_dg.action.stand;
 
+import javax.annotation.Nullable;
+
 import com.danielgamer321.rotp_extra_dg.entity.damaging.projectile.ownerbound.SFStringEntity;
 import com.danielgamer321.rotp_extra_dg.init.InitStands;
 import com.danielgamer321.rotp_extra_dg.power.impl.stand.type.StoneFreeStandType;
@@ -16,11 +18,11 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
-import javax.annotation.Nullable;
+import static com.danielgamer321.rotp_extra_dg.action.stand.StoneFreeUserBarrier.MaxVarietyOfBarriers;
 
 public class StoneFreeStringBind extends  StandEntityAction {
 
-    public StoneFreeStringBind(Builder builder) {
+    public StoneFreeStringBind(StandEntityAction.Builder builder) {
         super(builder);
     }
 
@@ -48,7 +50,7 @@ public class StoneFreeStringBind extends  StandEntityAction {
 
     @Override
     protected ActionConditionResult checkSpecificConditions(LivingEntity user, IStandPower power, ActionTarget target) {
-        if (((StoneFreeStandType<?>) power.getType()).getPlacedBarriersCount(power) >= 100) {
+        if (((StoneFreeStandType<?>) power.getType()).getPlacedBarriersCount(power) >= MaxVarietyOfBarriers(user)) {
             return conditionMessage("string_limit");
         }
         return ActionConditionResult.POSITIVE;

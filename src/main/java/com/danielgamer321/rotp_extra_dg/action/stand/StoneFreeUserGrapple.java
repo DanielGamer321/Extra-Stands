@@ -55,7 +55,7 @@ public class StoneFreeUserGrapple extends StringAction {
 
     public static boolean getLandedString(LivingEntity user) {
         List<SFUGrapplingStringEntity> stringLaunched = user.level.getEntitiesOfClass(SFUGrapplingStringEntity.class,
-                user.getBoundingBox().inflate(96), string -> user.is(string.getOwner()));
-        return !stringLaunched.isEmpty() ? true : false;
+                user.getBoundingBox().inflate(96), string -> user == string.getOwner());
+        return !stringLaunched.isEmpty();
     }
 }

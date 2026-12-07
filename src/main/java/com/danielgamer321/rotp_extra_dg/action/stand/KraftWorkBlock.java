@@ -22,11 +22,7 @@ import com.github.standobyte.jojo.util.mod.JojoModUtil;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.item.BoatEntity;
-import net.minecraft.entity.item.EnderPearlEntity;
-import net.minecraft.entity.item.FallingBlockEntity;
-import net.minecraft.entity.item.ArmorStandEntity;
-import net.minecraft.entity.item.TNTEntity;
+import net.minecraft.entity.item.*;
 import net.minecraft.entity.item.minecart.AbstractMinecartEntity;
 import net.minecraft.entity.projectile.*;
 import net.minecraft.util.SoundCategory;
@@ -92,7 +88,8 @@ public class KraftWorkBlock extends StandEntityBlock {
                                 if (!(entity instanceof ModdedProjectileEntity &&
                                         ((ModdedProjectileEntity) projectile).standDamage()) && projectile.getOwner() != user) {
                                     if (userPower.getResolveLevel() >= 3) {
-                                        projectile.shootFromRotation(user, user.xRot, user.yRot, 0.0F, 0.001F, 1.0F);
+                                        projectile.shootFromRotation(user, user.xRot, user.yRot, 0.0F, 0.001F,
+                                                standEntity.getProjectileInaccuracy(1.0F));
                                     }
                                     if (!(projectile instanceof EnderPearlEntity || (projectile instanceof ItemProjectileEntity &&
                                             !(projectile instanceof KWItemEntity)))) {
@@ -147,7 +144,7 @@ public class KraftWorkBlock extends StandEntityBlock {
         KraftWorkStandType.TagServerSide(target, lock_id, true);
         KraftWorkStandType.setCanUpdateServerSide(target, false);
         IStandPower.getStandPowerOptional(user).ifPresent(stand -> {
-            stand.consumeStamina(10);
+            stand.consumeStamina(0.5F);
         });
     }
 

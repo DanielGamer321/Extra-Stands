@@ -35,9 +35,8 @@ import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.entity.projectile.*;
 import net.minecraft.item.*;
 import net.minecraft.stats.Stats;
-import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.SoundCategory;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.*;
+import net.minecraft.util.math.*;
 import net.minecraft.util.math.vector.Vector3d;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.structure.Structure;
@@ -240,9 +239,7 @@ public class KraftWorkPlaceProjectile extends StandAction {
                 proItem instanceof ArmorItem ||
                 proItem instanceof HorseArmorItem ||
                 proItem instanceof ClackersItem ||
-                (proItem.getUseDuration(item) > 0 &&
-                !(proItem instanceof PotionItem) &&
-                !proItem.isEdible());
+                (proItem.getUseDuration(item) > 0 && !(proItem instanceof PotionItem) && !proItem.isEdible());
     }
 
     public static boolean removeOnImpact(Item item){
@@ -253,8 +250,6 @@ public class KraftWorkPlaceProjectile extends StandAction {
                 item == Items.REDSTONE_TORCH ||
                 item == Items.CAMPFIRE ||
                 item == Items.SOUL_CAMPFIRE ||
-                item == Items.GLASS ||
-                item == Items.GLASS_PANE ||
                 item == Items.GLASS_BOTTLE ||
                 item == Items.PRISMARINE_CRYSTALS ||
                 item == Items.SEA_LANTERN ||
@@ -262,7 +257,8 @@ public class KraftWorkPlaceProjectile extends StandAction {
                 item == Items.BEE_NEST ||
                 item == Items.END_CRYSTAL ||
                 item instanceof BucketItem ||
-                item instanceof SpawnEggItem;
+                item instanceof SpawnEggItem ||
+                (item instanceof BlockItem && ((BlockItem) item).getBlock().defaultBlockState().getMaterial() == Material.GLASS) ;
     }
 
     @Override
@@ -593,6 +589,7 @@ public class KraftWorkPlaceProjectile extends StandAction {
                     EyeOfEnderEntity eyeOfEnder = new EyeOfEnderEntity(world, itemOwner.getX(), itemOwner.getY(0.5D), itemOwner.getZ());
                     eyeOfEnder.setItem(item);
                     eyeOfEnder.signalTo(blockpos);
+                    eyeOfEnder.setDeltaMovement(0, 0, 0);
                     TagServerSide(eyeOfEnder, lock_id, true);
                     world.addFreshEntity(eyeOfEnder);
                     setCanUpdateServerSide(eyeOfEnder, false);

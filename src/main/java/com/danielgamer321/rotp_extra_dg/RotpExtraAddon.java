@@ -24,9 +24,11 @@ public class RotpExtraAddon {
 
         InitEntities.ENTITIES.register(modEventBus);
         InitSounds.SOUNDS.register(modEventBus);
+        InitParticles.PARTICLES.register(modEventBus);
         InitStands.ACTIONS.register(modEventBus);
         InitStands.STANDS.register(modEventBus);
         InitEffects.EFFECTS.register(modEventBus);
+        InitStandEffects.STAND_EFFECTS.register(modEventBus);
     }
 
     public static Logger getLogger() {

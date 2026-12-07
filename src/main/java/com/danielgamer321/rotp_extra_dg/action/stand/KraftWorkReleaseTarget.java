@@ -62,7 +62,7 @@ public class KraftWorkReleaseTarget extends StandAction {
                         return ActionConditionResult.NEGATIVE;
                     }
                     else {
-                        return ActionConditionResult.POSITIVE;
+                        return super.checkSpecificConditions(user, power, target);
                     }
                 }
             }

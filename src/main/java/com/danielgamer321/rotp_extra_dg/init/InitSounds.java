@@ -44,6 +44,37 @@ public class InitSounds {
 
     static final OstSoundList THE_HAND_OST = new OstSoundList(new ResourceLocation(RotpExtraAddon.MOD_ID, "the_hand_ost"), SOUNDS);
 
+    public static final RegistryObject<SoundEvent> AKIRA_RHCP = SOUNDS.register("akira_rhcp",
+            () -> new SoundEvent(new ResourceLocation(RotpExtraAddon.MOD_ID, "akira_rhcp")));
+
+    public static final RegistryObject<SoundEvent> RHCP_PUNCH_LIGHT = SOUNDS.register("rhcp_punch_light",
+            () -> new SoundEvent(new ResourceLocation(RotpExtraAddon.MOD_ID, "rhcp_punch_light")));
+
+    public static final RegistryObject<SoundEvent> RHCP_PUNCH_HEAVY = SOUNDS.register("rhcp_punch_heavy",
+            () -> new SoundEvent(new ResourceLocation(RotpExtraAddon.MOD_ID, "rhcp_punch_heavy")));
+
+    public static final RegistryObject<SoundEvent> RHCP_PUNCH_HEAVY_ENTITY = SOUNDS.register("rhcp_punch_heavy_entity",
+            () -> new SoundEvent(new ResourceLocation(RotpExtraAddon.MOD_ID, "rhcp_punch_heavy_entity")));
+
+    public static final Supplier<SoundEvent> RHCP_BARRAGE = RHCP_PUNCH_LIGHT;
+
+    public static final RegistryObject<SoundEvent> RHCP_CUT = SOUNDS.register("rhcp_cut",
+            () -> new SoundEvent(new ResourceLocation(RotpExtraAddon.MOD_ID, "rhcp_cut")));
+
+    public static final RegistryObject<SoundEvent> RHCP_THIS_IS_THE_END = SOUNDS.register("rhcp_this_is_the_end",
+            () -> new SoundEvent(new ResourceLocation(RotpExtraAddon.MOD_ID, "rhcp_this_is_the_end")));
+
+    public static final RegistryObject<SoundEvent> RHCP_NOISE = SOUNDS.register("rhcp_noise",
+            () -> new SoundEvent(new ResourceLocation(RotpExtraAddon.MOD_ID, "rhcp_noise")));
+
+    public static final RegistryObject<SoundEvent> RHCP_ENTERING = SOUNDS.register("rhcp_entering",
+            () -> new SoundEvent(new ResourceLocation(RotpExtraAddon.MOD_ID, "rhcp_entering")));
+
+    public static final RegistryObject<SoundEvent> RHCP_ELECTRIC_DASH = SOUNDS.register("rhcp_electric_dash",
+            () -> new SoundEvent(new ResourceLocation(RotpExtraAddon.MOD_ID, "rhcp_electric_dash")));
+
+    static final OstSoundList RHCP_OST = new OstSoundList(new ResourceLocation(RotpExtraAddon.MOD_ID, "rhcp_ost"), SOUNDS);
+
     public static final RegistryObject<SoundEvent> SALE_KRAFT_WORK = SOUNDS.register("sale_kraft_work",
             () -> new SoundEvent(new ResourceLocation(RotpExtraAddon.MOD_ID, "sale_kraft_work")));
 
@@ -108,6 +139,9 @@ public class InitSounds {
     public static final RegistryObject<SoundEvent> STONE_FREE_BARRIER_PLACED = SOUNDS.register("stone_free_barrier_placed",
             () -> new SoundEvent(new ResourceLocation(RotpExtraAddon.MOD_ID, "stone_free_barrier_placed")));
 
+    public static final RegistryObject<SoundEvent> STONE_FREE_BARRIER_TIGHTENED = SOUNDS.register("stone_free_barrier_tightened",
+            () -> new SoundEvent(new ResourceLocation(RotpExtraAddon.MOD_ID, "stone_free_barrier_tightened")));
+
     public static final RegistryObject<SoundEvent> STONE_FREE_BARRIER_RIPPED = SOUNDS.register("stone_free_barrier_ripped",
             () -> new SoundEvent(new ResourceLocation(RotpExtraAddon.MOD_ID, "stone_free_barrier_ripped")));
 
@@ -115,5 +149,10 @@ public class InitSounds {
             () -> new SoundEvent(new ResourceLocation(RotpExtraAddon.MOD_ID, "stone_free_mobius_strip")));
 
     static final OstSoundList STONE_FREE_OST = new OstSoundList(new ResourceLocation(RotpExtraAddon.MOD_ID, "stone_free_ost"), SOUNDS);
+
+    public static final RegistryObject<SoundEvent> LANG_RANGLER_JJF = SOUNDS.register("lang_rangler_jjf",
+            () -> new SoundEvent(new ResourceLocation(RotpExtraAddon.MOD_ID, "lang_rangler_jjf")));
+
+    static final OstSoundList JJF_OST = new OstSoundList(new ResourceLocation(RotpExtraAddon.MOD_ID, "jjf_ost"), SOUNDS);
 
 }

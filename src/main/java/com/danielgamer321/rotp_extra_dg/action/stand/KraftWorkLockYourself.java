@@ -9,8 +9,6 @@ import com.github.standobyte.jojo.action.stand.StandAction;
 import com.github.standobyte.jojo.power.impl.stand.IStandPower;
 import com.github.standobyte.jojo.util.general.LazySupplier;
 
-import net.minecraft.block.AirBlock;
-import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
@@ -20,12 +18,13 @@ import net.minecraft.inventory.EquipmentSlotType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.potion.EffectInstance;
 import net.minecraft.util.ResourceLocation;
-import net.minecraft.util.math.shapes.VoxelShape;
 import net.minecraft.world.World;
 
 import javax.annotation.Nullable;
 import java.util.Map;
 import java.util.stream.Stream;
+
+import static com.danielgamer321.rotp_extra_dg.action.stand.KraftWorkLockTarget.KraftWorkPHF;
 
 public class KraftWorkLockYourself extends StandAction {
     public KraftWorkLockYourself(Builder builder) {
@@ -46,7 +45,7 @@ public class KraftWorkLockYourself extends StandAction {
             return conditionMessage("you_are_not_in_survival");
         }
         else if(main.isEmpty() && helmet.isEmpty() && chestplace.isEmpty() &&
-                leggings.isEmpty() && boots.isEmpty()) {
+                leggings.isEmpty() && boots.isEmpty() && !KraftWorkPHF()) {
             return ActionConditionResult.NEGATIVE;
         }
         return super.checkSpecificConditions(user, power, target);
@@ -80,10 +79,11 @@ public class KraftWorkLockYourself extends StandAction {
                         user.addEffect(new EffectInstance(InitEffects.LOCKED_POSITION.get(), 19999980, 0, false, false, true));
                     }
                 }
-                else {
-                    if (!main.isEmpty()) {
-                        user.addEffect(new EffectInstance(InitEffects.LOCKED_MAIN_HAND.get(), 19999980, 0, false, false, true));
-                    }
+                else if (!main.isEmpty()) {
+                    user.addEffect(new EffectInstance(InitEffects.LOCKED_MAIN_HAND.get(), 19999980, 0, false, false, true));
+                }
+                else if (KraftWorkPHF()) {
+                    user.addEffect(new EffectInstance(InitEffects.LOCKED_POSITION.get(), 19999980, 0, false, false, true));
                 }
                 KraftWorkStandType.setPositionLockingServerSide(user, true);
             }

@@ -17,7 +17,7 @@ import static com.danielgamer321.rotp_extra_dg.action.stand.StoneFreeUserBarrier
 
 public class StoneFreeGrapple extends StandEntityAction {
     
-    public StoneFreeGrapple(Builder builder) {
+    public StoneFreeGrapple(StandEntityAction.Builder builder) {
         super(builder);
     }
 
@@ -33,7 +33,6 @@ public class StoneFreeGrapple extends StandEntityAction {
     public void standPerform(World world, StandEntity standEntity, IStandPower userPower, StandEntityTask task) {
         if (!world.isClientSide()) {
             SFGrapplingStringEntity string = new SFGrapplingStringEntity(world, standEntity, userPower);
-            string.setBindEntities(true);
             world.addFreshEntity(string);
         }
     }

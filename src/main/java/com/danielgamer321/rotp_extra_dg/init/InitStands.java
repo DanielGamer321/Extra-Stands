@@ -3,6 +3,7 @@ package com.danielgamer321.rotp_extra_dg.init;
 import com.danielgamer321.rotp_extra_dg.RotpExtraAddon;
 import com.danielgamer321.rotp_extra_dg.entity.stand.stands.*;
 import com.danielgamer321.rotp_extra_dg.action.stand.*;
+import com.danielgamer321.rotp_extra_dg.power.impl.stand.stats.ElectricStandStats;
 import com.danielgamer321.rotp_extra_dg.power.impl.stand.type.*;
 
 import com.github.standobyte.jojo.action.stand.*;
@@ -206,7 +207,136 @@ public class InitStands {
                     .withDefaultStandAttributes();
 
 
-    public static final Supplier<EntityStandType<StandStats>> RHCP = () -> null;
+
+    // ======================================== Red Hot Chili Pepper ========================================
+
+    public static final RegistryObject<StandEntityLightAttack> RHCP_PUNCH_OFF = ACTIONS.register("rhcp_punch_off",
+            () -> new StandEntityLightAttack(new StandEntityLightAttack.Builder().staminaCost(150F)
+                    .punchSound(ModSounds.STAND_PUNCH_LIGHT)));
+
+    public static final RegistryObject<StandEntityLightAttack> RHCP_PUNCH = ACTIONS.register("rhcp_punch",
+            () -> new RHCPPunch(new StandEntityLightAttack.Builder()
+                    .punchSound(InitSounds.RHCP_PUNCH_LIGHT), RHCP_PUNCH_OFF));
+
+    public static final RegistryObject<StandEntityAction> RHCP_BARRAGE = ACTIONS.register("rhcp_barrage",
+            () -> new RHCPBarrage(new StandEntityMeleeBarrage.Builder()
+                    .barrageHitSound(InitSounds.RHCP_BARRAGE)
+                    .standSound(InitSounds.RHCP_NOISE)));
+
+    public static final RegistryObject<StandEntityHeavyAttack> RHCP_COMBO_PUNCH = ACTIONS.register("rhcp_combo_punch",
+            () -> new RHCPComboPunch(new StandEntityHeavyAttack.Builder()
+                    .resolveLevelToUnlock(1)
+                    .punchSound(ModSounds.STAND_PUNCH_HEAVY)
+                    .partsRequired(StandPart.MAIN_BODY)));
+
+    public static final RegistryObject<StandEntityActionModifier> RHCP_CHASE_TARGET = ACTIONS.register("rhcp_chase_target",
+            () -> new RHCPChaseTarget(new StandAction.Builder()));
+
+    public static final RegistryObject<StandEntityHeavyAttack> RHCP_HEAVY_PUNCH = ACTIONS.register("rhcp_heavy_punch",
+            () -> new RHCPHeavyPunch(new StandEntityHeavyAttack.Builder()
+                    .punchSound(InitSounds.RHCP_PUNCH_HEAVY)
+                    .standSound(Phase.WINDUP, false, InitSounds.RHCP_THIS_IS_THE_END)
+                    .partsRequired(StandPart.ARMS)
+                    .setFinisherVariation(RHCP_COMBO_PUNCH)
+                    .shiftVariationOf(RHCP_PUNCH).shiftVariationOf(RHCP_BARRAGE)));
+
+    public static final RegistryObject<StandEntityActionModifier> RHCP_ELECTROCUTE_TARGET = ACTIONS.register("rhcp_electrocute_target",
+            () -> new RHCPElectrocuteTarget(new StandAction.Builder()));
+
+    public static final RegistryObject<StandEntityAction> RHCP_BLOCK = ACTIONS.register("rhcp_block",
+            () -> new StandEntityBlock());
+
+    public static final RegistryObject<StandEntityAction> RHCP_RECHARGE = ACTIONS.register("rhcp_recharge",
+            () -> new RHCPRecharge(new StandEntityAction.Builder().holdType().staminaCostTick(0.1F).standUserWalkSpeed(0.0F)
+                    .standPose(RHCPRecharge.RECHARGE_POSE)
+                    .partsRequired(StandPart.MAIN_BODY)));
+
+    public static final RegistryObject<StandEntityAction> RHCP_GETTING_INTO_THE_MECHANISM = ACTIONS.register("rhcp_getting_into_the_mechanism",
+            () -> new RHCPGettingIntoTheMechanism(new StandEntityAction.Builder().standPerformDuration(2)
+                    .resolveLevelToUnlock(1)
+                    .standSound(InitSounds.RHCP_ENTERING)
+                    .partsRequired(StandPart.MAIN_BODY)));
+
+    public static final RegistryObject<StandEntityAction> RHCP_EXIT = ACTIONS.register("rhcp_exit",
+            () -> new RHCPExit(new StandEntityAction.Builder().standPerformDuration(2)
+                    .resolveLevelToUnlock(1)
+                    .standSound(InitSounds.RHCP_ENTERING)
+                    .partsRequired(StandPart.MAIN_BODY)));
+
+    public static final RegistryObject<StandEntityAction> RHCP_BOOST = ACTIONS.register("rhcp_boost",
+            () -> new RHCPBoost(new StandEntityAction.Builder().holdType().staminaCostTick(8F)
+                    .resolveLevelToUnlock(2)
+                    .partsRequired(StandPart.MAIN_BODY)));
+
+    public static final RegistryObject<StandEntityAction> RHCP_REDUCE_CONSUMPTION = ACTIONS.register("rhcp_reduce_consumption",
+            () -> new RHCPReduceConsumption(new StandEntityAction.Builder().cooldown(5, 5)
+                    .resolveLevelToUnlock(2)
+                    .partsRequired(StandPart.MAIN_BODY)
+                    .shiftVariationOf(RHCP_BOOST)));
+
+    public static final RegistryObject<StandEntityAction> RHCP_SELF_DESTRUCT = ACTIONS.register("rhcp_self_destruct",
+            () -> new RHCPSelfDestruct(new StandEntityAction.Builder().holdType().staminaCostTick(8F)
+                    .resolveLevelToUnlock(2)
+                    .partsRequired(StandPart.MAIN_BODY)));
+
+    public static final RegistryObject<StandEntityAction> RHCP_DODGE = ACTIONS.register("rhcp_dodge",
+            () -> new RHCPDodge(new StandEntityAction.Builder().holdType(400).staminaCostTick(5F).heldWalkSpeed(0.65F)
+                    .resolveLevelToUnlock(3)
+                    .standPose(RHCPDodge.TAUNT_POSE)
+                    .partsRequired(StandPart.MAIN_BODY)));
+
+    public static final RegistryObject<StandEntityLightAttack> RHCP_COUNTERATTACK = ACTIONS.register("rhcp_counterattack",
+            () -> new RHCPCounterattack(new StandEntityLightAttack.Builder().staminaCost(15F)
+                    .standPose(RHCPCounterattack.COUNTERATTACK_POSE)));
+
+    public static final RegistryObject<StandEntityLightAttack> RHCP_BLITZ_ATTACK = ACTIONS.register("rhcp_blitz_attack",
+            () -> new RHCPCounterattack(new StandEntityLightAttack.Builder().staminaCost(15F)
+                    .standPose(RHCPCounterattack.BLITZ_ATTACK_POSE)));
+
+    public static final RegistryObject<StandEntityAction> RHCP_ELECTRIC_DASH = ACTIONS.register("rhcp_electric_dash",
+            () -> new RHCPElectricDash(new StandEntityAction.Builder().cooldown(10, 40)
+                    .resolveLevelToUnlock(3)
+                    .standOffsetFront()
+                    .standSound(InitSounds.RHCP_ELECTRIC_DASH)
+                    .partsRequired(StandPart.MAIN_BODY)));
+
+    public static final EntityStandRegistryObject<ElectricStandType<ElectricStandStats>, StandEntityType<RHCPEntity>> STAND_RHCP =
+            new EntityStandRegistryObject<>("rhcp",
+                    STANDS,
+                    () -> new ElectricStandType.Builder<ElectricStandStats>()
+                            .color(0xF7DE37)
+                            .storyPartName(StoryPart.DIAMOND_IS_UNBREAKABLE.getName())
+                            .leftClickHotbar(
+                                    RHCP_PUNCH.get(),
+                                    RHCP_BARRAGE.get()
+                            )
+                            .rightClickHotbar(
+                                    RHCP_BLOCK.get(),
+                                    RHCP_RECHARGE.get(),
+                                    RHCP_GETTING_INTO_THE_MECHANISM.get(),
+                                    RHCP_BOOST.get(),
+                                    RHCP_SELF_DESTRUCT.get(),
+                                    RHCP_DODGE.get(),
+                                    RHCP_ELECTRIC_DASH.get()
+                            )
+                            .defaultStats(ElectricStandStats.class, new ElectricStandStats.Builder()
+                                    .power(14.0, 19.0)
+                                    .speed(14.0, 19.0)
+                                    .range(150.0, 300.0)
+                                    .durability(14.0)
+                                    .maxEnergy(8000)
+                                    .precision(8.5, 9.0)
+                                    .randomWeight(2)
+                            )
+                            .addSummonShout(InitSounds.AKIRA_RHCP)
+                            .addOst(InitSounds.RHCP_OST)
+                            .build(),
+
+                    ENTITIES,
+                    () -> new StandEntityType<RHCPEntity>(RHCPEntity::new, 0.4F, 1.15F)
+                            .summonSound(ModSounds.STAND_SUMMON_DEFAULT)
+                            .unsummonSound(ModSounds.STAND_UNSUMMON_DEFAULT))
+                    .withDefaultStandAttributes();
 
 
 
@@ -299,6 +429,10 @@ public class InitStands {
                     .ignoresPerformerStun()
                     .shiftVariationOf(KRAFT_WORK_RELEASE_PROJECTILE)));
 
+    public static final RegistryObject<StandAction> KRAFT_WORK_LAUNCH_BLOCKS = ACTIONS.register("kraft_work_launch_blocks",
+            () -> new KraftWorkLaunchBlocks(new StandAction.Builder().cooldown(5)
+                    .resolveLevelToUnlock(3)));
+
     public static final RegistryObject<StandAction> KRAFT_WORK_BI_STATUS = ACTIONS.register("kraft_work_bi_status",
             () -> new KraftWorkBlockingItemsStatus(new StandAction.Builder()
                     .resolveLevelToUnlock(3).isTrained()
@@ -322,6 +456,7 @@ public class InitStands {
                                     KRAFT_WORK_LOCK_TARGET.get(),
                                     KRAFT_WORK_ENERGY_ACCUMULATION.get(),
                                     KRAFT_WORK_RELEASE_PROJECTILE.get(),
+                                    KRAFT_WORK_LAUNCH_BLOCKS.get(),
                                     KRAFT_WORK_BI_STATUS.get()
                             )
                             .defaultStats(StandStats.class, new StandStats.Builder()
@@ -483,5 +618,108 @@ public class InitStands {
                     () -> new StandEntityType<StoneFreeEntity>(StoneFreeEntity::new, 0.65F, 1.95F)
                             .summonSound(InitSounds.STONE_FREE_SUMMON)
                             .unsummonSound(InitSounds.STONE_FREE_UNSUMMON))
+                    .withDefaultStandAttributes();
+
+
+
+    // ======================================== Jumpin Jack Flash ========================================
+
+    public static final RegistryObject<StandEntityAction> JJF_PUNCH = ACTIONS.register("jjf_punch",
+            () -> new StandEntityLightAttack(new StandEntityLightAttack.Builder()
+                    .punchSound(ModSounds.STAND_PUNCH_LIGHT)));
+
+    public static final RegistryObject<StandEntityActionModifier> JJF_FOLLOWUP_SHOT = ACTIONS.register("jjf_followup_shot",
+            () -> new JJFFollowupShot(new StandAction.Builder().resolveLevelToUnlock(1)));
+
+    public static final RegistryObject<StandEntityHeavyAttack> JJF_COMBO_PUNCH = ACTIONS.register("jjf_combo_punch",
+            () -> new JJFHeavyAttack(new StandEntityHeavyAttack.Builder()
+                    .resolveLevelToUnlock(1)
+                    .attackRecoveryFollowup(JJF_FOLLOWUP_SHOT)
+                    .punchSound(ModSounds.STAND_PUNCH_HEAVY)
+                    .partsRequired(StandPart.ARMS)));
+
+    public static final RegistryObject<StandEntityHeavyAttack> JJF_HEAVY_PUNCH = ACTIONS.register("jjf_heavy_punch",
+            () -> new StandEntityHeavyAttack(new StandEntityHeavyAttack.Builder()
+                    .punchSound(ModSounds.STAND_PUNCH_HEAVY)
+                    .partsRequired(StandPart.ARMS)
+                    .setFinisherVariation(JJF_COMBO_PUNCH)
+                    .shiftVariationOf(JJF_PUNCH)));
+
+    public static final RegistryObject<StandEntityAction> JJF_CENTRIFUGAL_SHOT = ACTIONS.register("jjf_centrifugal_shot",
+            () -> new JJFCentrifugalShot(new JJFCentrifugalShot.Builder().staminaCost(60F)
+                    .resolveLevelToUnlock(1)
+                    .standOffsetFront()
+                    .standPose(StandPose.RANGED_ATTACK)
+                    .partsRequired(StandPart.ARMS)));
+
+    public static final RegistryObject<StandEntityAction> JJF_CENTRIFUGAL_BARRAGE = ACTIONS.register("jjf_centrifugal_barrage",
+            () -> new JJFCentrifugalBarrage(new JJFCentrifugalBarrage.Builder().holdType().staminaCostTick(6F)
+                    .resolveLevelToUnlock(2)
+                    .standOffsetFront()
+                    .standPose(JJFCentrifugalBarrage.RANGED_BARRAGE)
+                    .partsRequired(StandPart.ARMS)
+                    .shiftVariationOf(JJF_CENTRIFUGAL_SHOT)));
+
+    public static final RegistryObject<StandEntityAction> JJF_BLOCK = ACTIONS.register("jjf_block",
+            () -> new StandEntityBlock());
+
+    public static final RegistryObject<StandEntityAction> JJF_RECHARGE = ACTIONS.register("jjf_recharge",
+            () -> new JJFRecharge(new JJFRecharge.Builder().holdType().cooldown(5)
+                    .resolveLevelToUnlock(1)
+                    .standOffsetFromUser(0.9, 0.1, -0.4).standPose(JJFRecharge.RECHARGE_POSE)
+                    .partsRequired(StandPart.ARMS)));
+
+    public static final RegistryObject<StandEntityAction> JJF_MODE_CHANGE = ACTIONS.register("jjf_mode_change",
+            () -> new JJFModeChange(new JJFModeChange.Builder().cooldown(5)
+                    .resolveLevelToUnlock(1)
+                    .partsRequired(StandPart.ARMS)
+                    .shiftVariationOf(JJF_RECHARGE)));
+
+    public static final RegistryObject<StandAction> JJF_REMOVING_GRAVITY = ACTIONS.register("jjf_removing_gravity",
+            () -> new JJFRemovingGravity(new JJFRemovingGravity.Builder().cooldown(20)
+                    .resolveLevelToUnlock(2)));
+
+    public static final RegistryObject<StandAction> JJF_SPIT = ACTIONS.register("jjf_spit",
+            () -> new JJFSpit(new JJFSpit.Builder().cooldown(20)
+                    .resolveLevelToUnlock(3)));
+
+    public static final RegistryObject<StandAction> JJF_RESTORE_GRAVITY = ACTIONS.register("jjf_restore_gravity",
+            () -> new JJFRestoreGravity(new JJFRestoreGravity.Builder().cooldown(20)
+                    .resolveLevelToUnlock(3)
+                    .shiftVariationOf(JJF_SPIT)));
+
+
+    public static final EntityStandRegistryObject<EntityStandType<StandStats>, StandEntityType<JJFEntity>> JJF_STAND =
+            new EntityStandRegistryObject<>("dg_jumpin_jack_flash",
+                    STANDS,
+                    () -> new EntityStandType.Builder<>()
+                            .color(0xCCC5D1)
+                            .storyPartName(StoryPart.STONE_OCEAN.getName())
+                            .leftClickHotbar(
+                                    JJF_PUNCH.get(),
+                                    JJF_CENTRIFUGAL_SHOT.get()
+                            )
+                            .rightClickHotbar(
+                                    JJF_BLOCK.get(),
+                                    JJF_RECHARGE.get(),
+                                    JJF_REMOVING_GRAVITY.get(),
+                                    JJF_SPIT.get()
+                            )
+                            .defaultStats(StandStats.class, new StandStats.Builder()
+                                    .power(11.0, 11.5)
+                                    .speed(9.0)
+                                    .range(10.0)
+                                    .durability(14.0)
+                                    .precision(6.0, 7.5)
+                                    .randomWeight(0)
+                            )
+                            .addSummonShout(InitSounds.LANG_RANGLER_JJF)
+                            .addOst(InitSounds.JJF_OST)
+                            .build(),
+
+                    ENTITIES,
+                    () -> new StandEntityType<JJFEntity>(JJFEntity::new, 0.65F, 1.95F)
+                            .summonSound(ModSounds.STAND_SUMMON_DEFAULT)
+                            .unsummonSound(ModSounds.STAND_UNSUMMON_DEFAULT))
                     .withDefaultStandAttributes();
 }

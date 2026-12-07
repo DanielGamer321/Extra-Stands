@@ -25,6 +25,8 @@ public class RotpExtraConfig {
     public static class Common {
         private boolean loaded = false;
         public final ForgeConfigSpec.BooleanValue PercentDamage;
+        public final ForgeConfigSpec.BooleanValue saveRHCPData;
+        public final ForgeConfigSpec.BooleanValue KraftWorkPHF;
         
         private Common(ForgeConfigSpec.Builder builder) {
             this(builder, null);
@@ -35,10 +37,24 @@ public class RotpExtraConfig {
                 builder.push(mainPath);
             }
             
-            builder.push("Erase Config");
+            builder.push("The Hand Config");
             PercentDamage = builder
-                        .translation("rotp_th.config.PercentDamage")
+                        .translation("rotp_extra_dg.config.PercentDamage")
                         .define("PercentDamage", true);
+            builder.pop();
+
+            builder.push("RHCP Config");
+            saveRHCPData = builder
+                    .comment("    Save energy and potency.")
+                    .translation("rotp_rhcp.config.SaveRHCPData")
+                    .define("SaveRHCPData", false);
+            builder.pop();
+
+            builder.push("Kraft Work Config");
+            KraftWorkPHF = builder
+                    .comment("    Activating allows you to lock mobs even if they are not wearing armor or holding items.")
+                    .translation("rotp_extra_dg.config.KraftWorkPHF")
+                    .define("KraftWorkPHF", false);
             builder.pop();
             
             if (mainPath != null) {
@@ -58,30 +74,40 @@ public class RotpExtraConfig {
 
         public static class SyncedValues {
             private final boolean PercentDamage;
+            private final boolean saveRHCPData;
+            private final boolean KraftWorkPHF;
             
             public SyncedValues(PacketBuffer buf) {
                 byte[] flags = buf.readByteArray();
                 PercentDamage =                  (flags[0] & 2) > 0;
+                saveRHCPData =                  (flags[0] & 2) > 0;
+                KraftWorkPHF =                  (flags[0] & 2) > 0;
 //                _ =                      (flags[0] & 128) > 0;
             }
 
             public void writeToBuf(PacketBuffer buf) {
                 byte[] flags = new byte[] {0, 0};
                 if (PercentDamage)                   flags[0] |= 2;
+                if (saveRHCPData)                   flags[0] |= 2;
+                if (KraftWorkPHF)                   flags[0] |= 2;
 //                if (_)                       flags[0] |= 128;
                 buf.writeByteArray(flags);
             }
 
             private SyncedValues(Common config) {
                 PercentDamage = config.PercentDamage.get();
+                saveRHCPData = config.PercentDamage.get();
+                KraftWorkPHF = config.KraftWorkPHF.get();
             }
             
             public void changeConfigValues() {
                 COMMON_SYNCED_TO_CLIENT.PercentDamage.set(PercentDamage);
+                COMMON_SYNCED_TO_CLIENT.KraftWorkPHF.set(KraftWorkPHF);
             }
 
             public static void resetConfig() {
                 COMMON_SYNCED_TO_CLIENT.PercentDamage.clearCache();
+                COMMON_SYNCED_TO_CLIENT.KraftWorkPHF.clearCache();
             }
 
             
