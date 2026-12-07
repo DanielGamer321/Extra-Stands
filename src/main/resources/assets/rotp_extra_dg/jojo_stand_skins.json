@@ -16,6 +16,10 @@
       "stand_type": "rotp_extra_dg:the_hand",
       "color" : "0xFBFCFE"
     },
+    "rotp_extra_dg:rhcp": {
+      "stand_type": "rotp_extra_dg:rhcp",
+      "color" : "0xF7DE37"
+    },
     "rotp_extra_dg:kraft_work": {
       "stand_type": "rotp_extra_dg:kraft_work",
       "color" : "0xA4C686"

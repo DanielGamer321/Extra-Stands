@@ -27,6 +27,40 @@
     "subtitle": "rotp_extra_dg.subtitle.erasure",
     "sounds": [ "rotp_extra_dg:stand/the_hand_erasure_barrage" ]
   },
+  "akira_rhcp": {
+    "subtitle": "rotp_extra_dg.subtitle.rhcp_name",
+    "sounds": [ "rotp_extra_dg:stand_user/akira_rhcp", "rotp_extra_dg:stand_user/akira_rhcp_2", "rotp_extra_dg:stand_user/akira_rhcp_3" ]
+  },
+  "rhcp_punch_light": {
+    "subtitle": "jojo.subtitle.stand_attack_light",
+    "sounds": [ "rotp_extra_dg:stand/rhcp_punch_light" ]
+  },
+  "rhcp_punch_heavy": {
+    "subtitle": "jojo.subtitle.stand_attack_strong",
+    "sounds": [ "rotp_extra_dg:stand/rhcp_punch_heavy" ]
+  },
+  "rhcp_punch_heavy_entity": {
+    "subtitle": "jojo.subtitle.stand_attack_strong",
+    "sounds": [ "rotp_extra_dg:stand/rhcp_punch_heavy_entity" ]
+  },
+  "rhcp_cut": {
+    "sounds": [ "rotp_extra_dg:stand/rhcp_cut" ]
+  },
+  "rhcp_this_is_the_end": {
+    "subtitle": "rotp_extra_dg.subtitle.rhcp_this_is_the_end",
+    "sounds": [ "rotp_extra_dg:stand/rhcp_this_is_the_end" ]
+  },
+  "rhcp_noise": {
+    "sounds": [ "rotp_extra_dg:stand/rhcp_noise" ]
+  },
+  "rhcp_entering": {
+    "subtitle": "rotp_extra_dg.subtitle.rhcp_electricity",
+    "sounds": [ "rotp_extra_dg:stand/rhcp_entering" ]
+  },
+  "rhcp_electric_dash": {
+    "subtitle": "rotp_extra_dg.subtitle.rhcp_electricity",
+    "sounds": [ "rotp_extra_dg:stand/rhcp_electric_dash" ]
+  },
   "sale_kraft_work": {
     "subtitle": "rotp_extra_dg.subtitle.kraft_work_name",
     "sounds": [ "rotp_extra_dg:stand_user/sale_kraft_work" ]
@@ -85,6 +119,9 @@
   },
   "stone_free_barrier_placed": {
     "sounds": [ "rotp_extra_dg:stand/stone_free_barrier_placed", "rotp_extra_dg:stand/stone_free_barrier_placed_2" ]
+  },
+  "stone_free_barrier_tightened": {
+    "sounds": [ "rotp_extra_dg:stand/stone_free_barrier_tightened" ]
   },
   "stone_free_barrier_ripped": {
     "sounds": [ "rotp_extra_dg:stand/stone_free_barrier_ripped" ]

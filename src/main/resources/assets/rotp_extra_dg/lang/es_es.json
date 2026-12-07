@@ -1,4 +1,6 @@
 {
+  "rotp_extra_dg.config.KraftWorkPHF": "Activar variante de Purple Haze Feedback",
+
   "effect.rotp_th.erased": "Borrado y pegado",
   "effect.rotp_extra_dg.surprise": "Sorpresa",
   "effect.rotp_extra_dg.locked_position": "Posición bloqueada",
@@ -46,6 +48,26 @@
   "jojo.message.action_condition.not_possible_erase_article": "No es posible borrar este artículo",
   "rotp_extra_dg.subtitle.the_hand_name": "\"The Hand\"",
   "rotp_extra_dg.subtitle.erasure": "Borrado",
+
+  "action.rotp_extra_dg.rhcp_punch_off": "Puñetazo",
+  "action.rotp_extra_dg.rhcp_punch": "Puñetazo",
+  "action.rotp_extra_dg.rhcp_heavy_punch": "Golpe fuerte",
+  "action.rotp_extra_dg.rhcp_electrocute_target": "Electrocutar",
+  "action.rotp_extra_dg.rhcp_combo_punch": "Doble golpe",
+  "action.rotp_extra_dg.rhcp_combo_punch.alt": "Golpe fuerte",
+  "action.rotp_extra_dg.rhcp_chase_target": "Perseguir el objetivo",
+  "action.rotp_extra_dg.rhcp_barrage": "Bombardeo de puñetazos",
+  "action.rotp_extra_dg.rhcp_block": "Bloquear",
+  "action.rotp_extra_dg.rhcp_getting_into_the_mechanism": "Entrar al mecanismo (incompleto)",
+  "action.rotp_extra_dg.rhcp_exit": "Salir",
+  "action.rotp_extra_dg.rhcp_recharge": "Cargar energía",
+  "action.rotp_extra_dg.rhcp_boost": "Potenciar",
+  "action.rotp_extra_dg.rhcp_reduce_consumption": "Reducir consumo",
+  "action.rotp_extra_dg.rhcp_dodge": "Evasión",
+  "action.rotp_extra_dg.rhcp_self_destruct": "Destruir bloque",
+  "action.rotp_extra_dg.rhcp_electric_dash": "Dash eléctrico",
+  "rotp_extra_dg.subtitle.rhcp_this_is_the_end": "\"Te acabaré\"",
+  "rotp_extra_dg.subtitle.rhcp_electricity": "Corriente eléctrica",
   
   "action.rotp_extra_dg.kraft_work_punch": "Puñetazo",
   "action.rotp_extra_dg.kraft_work_heavy_punch": "Golpe fuerte",
@@ -63,6 +85,8 @@
   "action.rotp_extra_dg.kraft_work_energy_accumulation": "Dar energía cinética",
   "action.rotp_extra_dg.kraft_work_release_projectile": "Liberar proyectil",
   "action.rotp_extra_dg.kraft_work_advanced_release": "Liberacion avanzada",
+  "kraft_work_launch_blocks": "Lanzar bloque imbuido",
+  "kraft_work_launch_blocks.plural": "Lanzar bloques imbuidos",
   "action.rotp_extra_dg.kraft_work_bi_status": "Bloqueo de artículos dañinos",
   "jojo.message.action_condition.you_are_not_in_survival": "No estás en la supervivencia",
   "jojo.message.action_condition.target_without_equipment": "El objetivo no tiene artículos equipados",
@@ -105,5 +129,18 @@
   "action.rotp_extra_dg.stone_free_user_mobius_strip": "Banda de Möbius",
   "jojo.message.action_condition.string_limit": "No puedes desenredar su cuerpo en hilos en este estado",
   "jojo.message.action_condition.no_barriers": "No has sacado ni una barrera para recoger",
-  "rotp_extra_dg.subtitle.stone_free_name": "\"Stone Free\""
+  "rotp_extra_dg.subtitle.stone_free_name": "\"Stone Free\"",
+
+  "action.rotp_extra_dg.jjf_punch": "Puñetazo",
+  "action.rotp_extra_dg.jjf_heavy_punch": "Golpe fuerte",
+  "action.rotp_extra_dg.jjf_combo_punch": "Golpe fuerte",
+  "action.rotp_extra_dg.jjf_centrifugal_shot": "Disparo centrífugo",
+  "action.rotp_extra_dg.jjf_centrifugal_barrage": "Bombardeo centrífugo",
+  "action.rotp_extra_dg.jjf_block": "Bloquear",
+  "action.rotp_extra_dg.jjf_recharge": "Recargar",
+  "action.rotp_extra_dg.jjf_mode_change": "Cambiar al modo a dos manos",
+  "action.rotp_extra_dg.jjf_mode_change.alt": "Cambiar al modo a una mano",
+  "action.rotp_extra_dg.jjf_removing_gravity": "Remover gravedad al objetivo",
+  "action.rotp_extra_dg.jjf_spit": "Escupir",
+  "action.rotp_extra_dg.jjf_restore_gravity": "Devolver gravedad al objetivo"
 }
