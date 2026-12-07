@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "compatibilityLevel": "JAVA_8",
+  "package": "com.danielgamer321.rotp_extra_dg.mixin",
+  "refmap": "mixins.rotp_extra_dg.refmap.json",
+  "minVersion": "0.8",
+  "mixins": [
+    "FallingBlockMixin",
+    "CreeperEntityMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
